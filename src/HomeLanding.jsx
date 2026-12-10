@@ -120,7 +120,7 @@ export default function HomeLanding({
       <p className="featured-note">{t.eligibility}</p>
     </section>
 
-    <section className="quick-steps">
+    <section className="quick-steps" id="how">
       <div className="container quick-steps-inner">
         <div className="quick-steps-heading"><span className="eyebrow"><i/>{t.how}</span><h2>{t.stepsTitle}</h2></div>
         <div className="quick-step"><span>01</span><b>{t.stepDiscover}</b></div>
