@@ -65,7 +65,7 @@ export default function App(){
   try{
    const email=String(f.get('email')||'').trim(),password=String(f.get('password')||'');
    if(authMode==='signup'){
-    const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:String(f.get('full_name')||''),user_type:String(f.get('user_type')||'founder'),organization_name:String(f.get('organization_name')||'')}}});
+    const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin,data:{full_name:String(f.get('full_name')||''),user_type:String(f.get('user_type')||'founder'),organization_name:String(f.get('organization_name')||'')}}});
     if(error)throw error;if(data.session){setSession(data.session);setModal('');show(t.welcome);}else setAuthMessage(t.confirm);
    }else{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;setSession(data.session);setModal('');show(t.welcome);}
   }catch(e){setAuthMessage(e.message||t.error);}finally{setBusy('');}
