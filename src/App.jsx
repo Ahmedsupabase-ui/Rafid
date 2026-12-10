@@ -80,7 +80,7 @@ export default function App(){
  const saveProject=async(e)=>{
   e.preventDefault();if(!requireAuth())return;const f=new FormData(e.currentTarget),file=f.get('attachment');
   const payload={name:String(f.get('project_name')||'').trim(),stage:String(f.get('stage')||stages[0]),sector:String(f.get('sector')||'').trim()||null,problem:String(f.get('problem')||'').trim()||null,country:lang==='ar'?'موريتانيا':'Mauritania',support_needs:String(f.get('support_needs')||'').split(/[،,;]/).map(x=>x.trim()).filter(Boolean),public_summary:String(f.get('public_summary')||'').trim()||null,is_public:f.get('is_public')==='on'};
-  if(!payload.name){show(t.projectName);return;}if(file instanceof File&&file.size>10*1024*1024){show(lang==='ar'?'حجم الملف يتجاوز 10 ميغابايت.':'Fichier supérieur à 10 Mo.');return;}
+  if(!payload.name){show(t.projectName);return;}if(payload.is_public&&(!payload.public_summary||payload.public_summary.length<20)){show(lang==='ar'?'أضف ملخصاً عاماً من 20 حرفاً على الأقل قبل نشر المشروع.':'Ajoutez un résumé public de 20 caractères minimum avant de publier.');return;}if(file instanceof File&&file.size>10*1024*1024){show(lang==='ar'?'حجم الملف يتجاوز 10 ميغابايت.':'Fichier supérieur à 10 Mo.');return;}
   setBusy('project');
   try{
    let row;if(project){const {data,error}=await supabase.from('projects').update(payload).eq('id',project.id).eq('owner_id',user.id).select().single();if(error)throw error;row=data;}
