@@ -1,0 +1,1 @@
+export const C={ar:{home:'استكشف الفرص'},fr:{home:'Découvrir les aides'}}; export default C;
