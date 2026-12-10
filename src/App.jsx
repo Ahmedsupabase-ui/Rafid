@@ -4,6 +4,7 @@ import {opportunities as seed} from './data';
 import {isSupabaseConfigured,supabase} from './lib/supabase';
 import C,{STAGES,STATUS,FR_OPPS} from './i18n';
 import SupporterPortal from './SupporterPortal';
+import HomeLanding from './HomeLanding';
 
 const norm=o=>({id:o.id,title:o.title,organization:o.organization,type:o.support_type,category:o.category,description:o.description,support:o.support_summary,url:o.official_url,statusLabel:o.status_label,eligibility:o.eligibility||[],location:o.location});
 export default function App(){
@@ -105,31 +106,26 @@ export default function App(){
    <div className="nav-actions"><button className="lang-switch" onClick={()=>setLang(lang==='ar'?'fr':'ar')}><Languages size={16}/>{t.lang}</button>{user?<button className="nav-account" onClick={()=>setView('dashboard')}><LayoutDashboard size={16}/>{t.account}</button>:<button className="nav-account" onClick={()=>authOpen()}><LogIn size={16}/>{t.login}</button>}<button className="menu-toggle" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div>
   </div></header>
 
-  {view==='home'&&<main id="top">
-   <section className="hero"><div className="hero-orb orb-one"></div><div className="container hero-layout">
-    <div className="hero-copy"><span className="eyebrow light"><i/>{t.eyebrow}</span><h1>{t.hero}<br/><em>{t.accent}</em></h1><p>{t.heroDesc}</p>
-     <div className="hero-buttons"><button className="button button-gold" onClick={()=>document.getElementById('opportunity-list')?.scrollIntoView({behavior:'smooth'})}>{t.explore}<ArrowLeft size={18}/></button><button className="button button-glass" onClick={()=>user?setModal('project'):authOpen('signup')}>{t.publish}<ArrowUpRight size={18}/></button></div>
-     <div className="hero-proof"><span><CheckCircle2/>{lang==='ar'?'تمويل ومرافقة':'Financement et accompagnement'}</span><span><CheckCircle2/>{lang==='ar'?'أدوات تقنية':'Outils numériques'}</span></div>
-    </div>
-    <div className="hero-panel"><div className="hero-panel-head"><span className="panel-icon"><Target/></span><span><small>{lang==='ar'?'مسار الدعم':'Parcours de soutien'}</small><b>{lang==='ar'?'من الفكرة إلى فرصة مناسبة':'De l’idée au bon programme'}</b></span><span className="panel-live">●</span></div>
-     {[[lang==='ar'?'حدّد احتياج مشروعك':'Définissez vos besoins',lang==='ar'?'تمويل، احتضان، تدريب أو تقنية':'Financement, incubation, formation ou technologie'],[lang==='ar'?'جهّز ملفاً واضحاً':'Préparez un dossier clair',lang==='ar'?'وصف المشروع والمرحلة والملفات':'Description, stade et documents'],[lang==='ar'?'تواصل مع الجهات الداعمة':'Échangez avec les partenaires',lang==='ar'?'اعرض مشروعك بموافقتك':'Publiez votre projet avec votre accord']].map((x,i)=><div className="hero-panel-stat" key={i}><b>0{i+1}</b><span><strong>{x[0]}</strong><small>{x[1]}</small></span></div>)}
-     <div className="panel-foot"><span><Users/>{listings.length} {t.projects}</span><span><Zap/>{opps.length} {lang==='ar'?'فرص دعم':'programmes'}</span></div>
-    </div>
-   </div><div className="container hero-bottom"><span>{lang==='ar'?'فرص موثوقة، ملف واضح، تواصل مباشر':'Des programmes, un dossier clair et des échanges directs'}</span><span>MAURITANIA · STARTUP ECOSYSTEM</span></div></section>
-
-   <section className="container section-block" id="opportunity-list"><div className="section-heading"><div><span className="eyebrow"><i/>ANNUAIRE</span><h2>{t.opportunities}</h2><p>{t.oppDesc}</p></div><span className="result-count">{filtered.length}</span></div>
-    <div className="tool-row"><label className="search-box"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search}/></label><div className="filter-tabs">{[['all',t.all],['funding',t.funding],['incubation',t.incubation],['tech',t.tech]].map(([v,l])=><button key={v} className={type===v?'selected':''} onClick={()=>setType(v)}>{l}</button>)}</div></div>
-    <div className="opportunity-grid">{filtered.map(raw=>{const o=trOpp(raw),isSaved=saved.includes(o.id),tracked=applications.some(a=>a.opportunity_id===o.id&&a.project_id===project?.id);return <article className="opportunity-card" key={o.id}>
-     <div className="opp-top"><span className={'opp-icon '+o.type}>{o.type==='funding'?<BriefcaseBusiness/>:o.type==='incubation'?<HeartHandshake/>:<Zap/>}</span><button className={isSaved?'save-button saved':'save-button'} onClick={()=>toggleSaved(o.id)} title={t.save} disabled={busy===o.id}><Bookmark fill={isSaved?'currentColor':'none'}/></button></div>
-     <small className="org-label">{o.organization}</small><h3>{o.title}</h3><span className="category-label">{o.category}</span><p>{o.description}</p>
-     <div className="support-box"><small>{lang==='ar'?'نوع الدعم':'SOUTIEN'}</small><b>{o.support}</b></div>{o.statusLabel&&<div className="opp-status">{o.statusLabel}</div>}
-     <div className="opp-actions"><button className="mini-primary" onClick={()=>addTrack(o.id)} disabled={tracked||busy===o.id}>{tracked?t.tracked:t.track}<ArrowLeft size={15}/></button><a href={o.url} target="_blank" rel="noreferrer">{t.official}<ExternalLink size={14}/></a></div>
-    </article>;})}</div>{!filtered.length&&<div className="empty-state"><Search/><b>{t.emptySearch}</b></div>}<p className="fine-print">{t.eligibility}</p>
-   </section>
-   <section className="supporter-promo"><div className="container promo-layout"><div><span className="eyebrow light"><i/>PARTENAIRES</span><h2>{t.supportTitle}</h2><p>{t.supportDesc}</p><button className="button button-gold" onClick={()=>setView('support')}>{lang==='ar'?'تصفح المشاريع المعلنة':'Voir les projets publiés'}<ArrowLeft/></button></div><div className="promo-card"><Building2/><b>{listings.length}</b><span>{t.projects}</span><small>{t.publicOnly}</small></div></div></section>
-   <section className="container section-block" id="how"><div className="section-heading centered"><div><span className="eyebrow"><i/>PROCESS</span><h2>{t.how}</h2></div></div><div className="how-grid">{[[t.explore,t.oppDesc,<Search/>],[t.addProject,t.summaryHint,<FileText/>],[t.contact,t.supportDesc,<Handshake/>]].map((x,i)=><article key={i}><span>0{i+1}</span>{x[2]}<h3>{x[0]}</h3><p>{x[1]}</p></article>)}</div></section>
-   <section className="tech-section"><div className="container"><div className="section-heading centered"><div><span className="eyebrow light"><i/>SUPABASE</span><h2>{t.stack}</h2></div></div><div className="tech-grid">{[[<BriefcaseBusiness/>,t.db,t.dbDesc],[<ShieldCheck/>,t.auth,t.authDesc],[<CloudUpload/>,t.storage,t.storageDesc],[<Zap/>,t.edge,t.edgeDesc],[<Zap/>,t.realtime,t.realtimeDesc]].map((x,i)=><article key={i}><span>{x[0]}</span><b>{x[1]}</b><p>{x[2]}</p><small><CheckCircle2/>{lang==='ar'?'مفعّلة':'Activé'}</small></article>)}</div></div></section>
-  </main>}
+  {view==='home'&&<HomeLanding
+    lang={lang}
+    t={t}
+    user={user}
+    project={project}
+    listings={listings}
+    filtered={filtered}
+    query={query}
+    setQuery={setQuery}
+    type={type}
+    setType={setType}
+    saved={saved}
+    applications={applications}
+    busy={busy}
+    trOpp={trOpp}
+    toggleSaved={toggleSaved}
+    addTrack={addTrack}
+    openProject={()=>user?setModal('project'):authOpen('signup')}
+    openSupport={()=>setView('support')}
+  />}
 
   {view==='support'&&<SupporterPortal t={t} lang={lang} user={user} items={listings} incoming={incoming} sent={sent} busy={busy} onRefresh={loadListings} onRequest={p=>{setSelected(p);if(!requireAuth())return;setModal('request');}} onStatus={statusUpdate}/>}
   {view==='dashboard'&&<main className="container subpage"><div className="subpage-hero"><div><span className="eyebrow"><i/>{role==='supporter'?t.supporter:t.founder}</span><h1>{t.project}</h1><p>{user?.email}</p></div><button className="button button-green" onClick={()=>setModal('project')}><Plus/>{project?t.updateProject:t.addProject}</button></div>
