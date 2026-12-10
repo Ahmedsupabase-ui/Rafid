@@ -16,3 +16,11 @@
 - Added the active site's origin as the email-confirmation redirect target.
 
 See README.md and supabase/migrations/ for setup and database details.
+
+## 2026-12-10 — Refined color system and authentication
+
+- Refined the visual palette around forest green, jade, warm gold and ivory.
+- Rebuilt the sign-in and sign-up modal as a responsive two-panel experience.
+- Added dedicated account tabs, role selection cards, password visibility control, secure-account context and privacy guidance.
+- Added Arabic/French copy and clearer messages for common authentication errors.
+- Added graceful feedback when Supabase configuration is missing.
