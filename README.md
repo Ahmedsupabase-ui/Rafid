@@ -4,6 +4,7 @@
 
 ## التقنية
 - React + Vite + Tailwind CSS
+- Motion for subtle, reduced-motion-aware interactions
 - Supabase Auth, Postgres, RLS, Storage, Edge Functions, Realtime
 - Vercel Production deployment
 
