@@ -42,3 +42,10 @@ npm run build
 npm run preview
 ```
 مشروع الإنتاج الحالي مستضاف على Vercel. عند النشر من GitHub يجب إضافة متغيري Supabase أعلاه إلى بيئات Vercel كلها.
+
+
+## إعداد تأكيد البريد الإلكتروني
+في Supabase Dashboard → Authentication → URL Configuration:
+- Site URL: `https://rafid-big-one.vercel.app`
+- أضف `https://rafid-big-one.vercel.app/**` إلى Redirect URLs (أو أضف النطاق المحدد من دون wildcard).
+تستخدم صفحة التسجيل عنوان الموقع الحالي كوجهة لتأكيد البريد.
