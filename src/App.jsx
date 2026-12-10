@@ -58,18 +58,32 @@ export default function App(){
 
  const filtered=useMemo(()=>opps.filter(o=>(type==='all'||o.type===type)&&[o.title,o.organization,o.category,o.description,...(o.eligibility||[])].join(' ').toLowerCase().includes(query.toLowerCase())),[opps,type,query]);
  const incoming=requests.filter(r=>r.project_owner_id===user?.id),sent=requests.filter(r=>r.requester_id===user?.id);
- const authOpen=(mode='signin')=>{setAuthMode(mode);setAuthMessage('');setModal('auth');};
+ const authOpen=(mode='signin')=>{setAuthMode(mode);setAuthMessage('');setShowPassword(false);setModal('auth');};
  const requireAuth=()=>{if(!user){authOpen();show(t.loginRequired);return false;}return true;};
 
  const submitAuth=async(e)=>{
-  e.preventDefault();setBusy('auth');setAuthMessage('');const f=new FormData(e.currentTarget);
+  e.preventDefault();setBusy('auth');setAuthMessage('');
+  if(!supabase){setAuthMessage(t.supabaseUnavailable);setBusy('');return;}
+  const f=new FormData(e.currentTarget);
   try{
-   const email=String(f.get('email')||'').trim(),password=String(f.get('password')||'');
+   const email=String(f.get('email')||'').trim().toLowerCase(),password=String(f.get('password')||'');
    if(authMode==='signup'){
-    const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin,data:{full_name:String(f.get('full_name')||''),user_type:String(f.get('user_type')||'founder'),organization_name:String(f.get('organization_name')||'')}}});
-    if(error)throw error;if(data.session){setSession(data.session);setModal('');show(t.welcome);}else setAuthMessage(t.confirm);
-   }else{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;setSession(data.session);setModal('');show(t.welcome);}
-  }catch(e){setAuthMessage(e.message||t.error);}finally{setBusy('');}
+    const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin,data:{full_name:String(f.get('full_name')||'').trim(),user_type:String(f.get('user_type')||'founder'),organization_name:String(f.get('organization_name')||'').trim()}}});
+    if(error)throw error;
+    if(data.session){setSession(data.session);setModal('');show(t.welcome);}
+    else setAuthMessage(t.confirm);
+   }else{
+    const {data,error}=await supabase.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    setSession(data.session);setModal('');show(t.welcome);
+   }
+  }catch(e){
+   const message=String(e?.message||'');
+   if(/invalid login credentials/i.test(message))setAuthMessage(t.authInvalidCredentials);
+   else if(/already registered|user already exists/i.test(message))setAuthMessage(t.authAlreadyRegistered);
+   else if(/password.*(short|least)|weak password/i.test(message))setAuthMessage(t.authWeakPassword);
+   else setAuthMessage(message||t.error);
+  }finally{setBusy('');}
  };
  const logout=async()=>{const {error}=await supabase.auth.signOut();if(error)fail(error);else show(t.logout);};
  const toggleSaved=async(id)=>{
