@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useState} from 'react';
-import {ArrowLeft,ArrowUpRight,Bookmark,BriefcaseBusiness,Building2,Check,CheckCircle2,ChevronRight,CloudUpload,ExternalLink,FileText,FolderKanban,Handshake,HeartHandshake,Languages,LayoutDashboard,LoaderCircle,LogIn,LogOut,Menu,MessageCircle,Plus,Search,ShieldCheck,Sprout,Target,Users,X,Zap,ClipboardCheck,Mail} from 'lucide-react';
+import {ArrowLeft,ArrowUpRight,Bookmark,BriefcaseBusiness,Building2,Check,CheckCircle2,ChevronRight,CloudUpload,ExternalLink,FileText,FolderKanban,Handshake,HeartHandshake,Languages,LayoutDashboard,LoaderCircle,LogIn,LogOut,Menu,MessageCircle,Plus,Search,ShieldCheck,Sprout,Target,Users,X,Zap,ClipboardCheck,Mail,Eye,EyeOff,LockKeyhole,Sparkles} from 'lucide-react';
 import {opportunities as seed} from './data';
 import {isSupabaseConfigured,supabase} from './lib/supabase';
 import C,{STAGES,STATUS,FR_OPPS} from './i18n';
@@ -12,7 +12,7 @@ export default function App(){
  const [view,setView]=useState('home'),[query,setQuery]=useState(''),[type,setType]=useState('all'),[menu,setMenu]=useState(false);
  const [opps,setOpps]=useState(seed.map(o=>({...o,statusLabel:null,eligibility:[]}))),[listings,setListings]=useState([]);
  const [session,setSession]=useState(null),[profile,setProfile]=useState(null),[project,setProject]=useState(null),[saved,setSaved]=useState([]),[applications,setApplications]=useState([]),[requests,setRequests]=useState([]);
- const [modal,setModal]=useState(''),[selected,setSelected]=useState(null),[authMode,setAuthMode]=useState('signin'),[authMessage,setAuthMessage]=useState('');
+ const [modal,setModal]=useState(''),[selected,setSelected]=useState(null),[authMode,setAuthMode]=useState('signin'),[authMessage,setAuthMessage]=useState(''),[showPassword,setShowPassword]=useState(false);
  const [notice,setNotice]=useState(''),[errorText,setErrorText]=useState(''),[busy,setBusy]=useState(''),[loading,setLoading]=useState(true);
  const [readiness,setReadiness]=useState(null),[readinessBusy,setReadinessBusy]=useState(false),[uploadName,setUploadName]=useState('');
  const user=session?.user||null,role=profile?.user_type||user?.user_metadata?.user_type||'founder';
@@ -138,11 +138,52 @@ export default function App(){
   <footer className="site-footer"><div className="container footer-content"><a className="brand" href="#top" onClick={()=>setView('home')}><span className="brand-mark"><Sprout/></span><span className="brand-word"><b>رافد</b><small>RAFID</small></span></a><p>{t.footer}</p><button className="footer-link" onClick={()=>setView('support')}>{t.support}</button></div><div className="container footer-bottom">© {new Date().getFullYear()} RAFID.</div></footer>
   {notice&&<div className="toast success"><CheckCircle2/>{notice}<button onClick={()=>setNotice('')}><X/></button></div>}{errorText&&<div className="toast error">{errorText}<button onClick={()=>setErrorText('')}><X/></button></div>}
 
-  {modal==='auth'&&<div className="modal-backdrop" onClick={()=>setModal('')}><form className="dialog" onSubmit={submitAuth} onClick={e=>e.stopPropagation()}><button type="button" className="dialog-close" onClick={()=>setModal('')}><X/></button><span className="eyebrow"><i/>RAFID ACCOUNT</span><h2>{authMode==='signin'?t.signin:t.signup}</h2>
-   {authMode==='signup'&&<><label>{t.fullName}<input name="full_name" required/></label><label>{t.role}<select name="user_type"><option value="founder">{t.founder}</option><option value="supporter">{t.supporter}</option></select></label><label>{t.org}<input name="organization_name"/></label></>}
-   <label>{t.email}<input name="email" type="email" required autoComplete="email"/></label><label>{t.password}<input name="password" type="password" minLength="8" required autoComplete={authMode==='signin'?'current-password':'new-password'}/></label>{authMessage&&<p className="form-alert">{authMessage}</p>}
-   <button className="button button-green full" disabled={busy==='auth'}>{busy==='auth'?<LoaderCircle className="spin"/>:null}{authMode==='signin'?t.signin:t.signup}</button><p className="switch-auth">{authMode==='signin'?'':t.signin}<button type="button" onClick={()=>{setAuthMode(authMode==='signin'?'signup':'signin');setAuthMessage('');}}>{authMode==='signin'?t.signup:t.signin}</button></p>
-  </form></div>}
+  {modal==='auth'&&<div className="modal-backdrop auth-backdrop" onClick={()=>setModal('')}>
+   <section className="auth-shell" dir={dir} onClick={e=>e.stopPropagation()} aria-labelledby="auth-title">
+    <button type="button" className="auth-close" onClick={()=>setModal('')} aria-label={lang==='ar'?'إغلاق':'Fermer'}><X/></button>
+    <aside className="auth-story">
+     <div className="auth-brand"><span className="auth-brand-mark"><Sprout size={25}/></span><span><b>رافد</b><small>RAFID</small></span></div>
+     <div className="auth-story-copy">
+      <span className="auth-story-kicker"><Sparkles size={15}/>{t.authStoryKicker}</span>
+      <h2>{t.authStoryTitle}</h2>
+      <p>{t.authStoryDesc}</p>
+      <div className="auth-benefits">
+       <div><span><ShieldCheck size={17}/></span><b>{t.authBenefitOne}</b></div>
+       <div><span><BriefcaseBusiness size={17}/></span><b>{t.authBenefitTwo}</b></div>
+       <div><span><Users size={17}/></span><b>{t.authBenefitThree}</b></div>
+      </div>
+     </div>
+     <div className="auth-story-foot"><span className="auth-story-dot"/> {t.authStoryFoot}</div>
+    </aside>
+    <div className="auth-form-panel">
+     <div className="auth-form-heading">
+      <span className="auth-eyebrow"><LockKeyhole size={14}/>{t.authSecure}</span>
+      <h2 id="auth-title">{authMode==='signin'?t.signin:t.signup}</h2>
+      <p>{authMode==='signin'?t.authSignInDesc:t.authSignUpDesc}</p>
+     </div>
+     <div className="auth-mode-tabs" role="tablist" aria-label={t.authModeLabel}>
+      <button type="button" role="tab" aria-selected={authMode==='signin'} className={authMode==='signin'?'active':''} onClick={()=>{setAuthMode('signin');setAuthMessage('');setShowPassword(false);}}>{t.signin}</button>
+      <button type="button" role="tab" aria-selected={authMode==='signup'} className={authMode==='signup'?'active':''} onClick={()=>{setAuthMode('signup');setAuthMessage('');setShowPassword(false);}}>{t.signup}</button>
+     </div>
+     <form className="auth-form" onSubmit={submitAuth}>
+      {authMode==='signup'&&<>
+       <label className="auth-field"><span>{t.fullName}</span><input name="full_name" required autoComplete="name" placeholder={t.authNamePlaceholder}/></label>
+       <div className="auth-field"><span>{t.role}</span><div className="auth-role-grid">
+        <label className="auth-role-card"><input type="radio" name="user_type" value="founder" defaultChecked/><span><BriefcaseBusiness size={17}/><b>{t.founder}</b><small>{t.authFounderDesc}</small></span></label>
+        <label className="auth-role-card"><input type="radio" name="user_type" value="supporter"/><span><Building2 size={17}/><b>{t.supporter}</b><small>{t.authSupporterDesc}</small></span></label>
+       </div></div>
+       <label className="auth-field"><span>{t.org} <small>{t.authOptional}</small></span><input name="organization_name" autoComplete="organization" placeholder={t.authOrgPlaceholder}/></label>
+      </>}
+      <label className="auth-field"><span>{t.email}</span><input name="email" type="email" required autoComplete="email" placeholder="name@example.com" dir="ltr"/></label>
+      <label className="auth-field"><span>{t.password}</span><span className="auth-password-wrap"><input name="password" type={showPassword?'text':'password'} minLength="8" required autoComplete={authMode==='signin'?'current-password':'new-password'} placeholder={t.authPasswordPlaceholder} dir="ltr"/><button type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?t.hidePassword:t.showPassword}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></span><small className="auth-field-hint">{t.authPasswordHint}</small></label>
+      {authMessage&&<div className={authMode==='signup'&&authMessage===t.confirm?'auth-message success':'auth-message'} role="status"><ShieldCheck size={16}/><span>{authMessage}</span></div>}
+      <button className="auth-submit" disabled={busy==='auth'}>{busy==='auth'?<LoaderCircle className="spin"/>:<>{authMode==='signin'?<LogIn size={17}/>:<Sprout size={17}/>}</>}{authMode==='signin'?t.signin:t.signup}<ArrowUpRight size={16}/></button>
+     </form>
+     <div className="auth-switch"><span>{authMode==='signin'?t.authNoAccount:t.authHaveAccount}</span><button type="button" onClick={()=>{setAuthMode(authMode==='signin'?'signup':'signin');setAuthMessage('');setShowPassword(false);}}>{authMode==='signin'?t.signup:t.signin}</button></div>
+     <p className="auth-privacy"><ShieldCheck size={14}/>{t.authPrivacy}</p>
+    </div>
+   </section>
+  </div>}
   {modal==='project'&&<div className="modal-backdrop" onClick={()=>setModal('')}><form className="dialog wide-dialog" onSubmit={saveProject} onClick={e=>e.stopPropagation()}><button type="button" className="dialog-close" onClick={()=>setModal('')}><X/></button><span className="eyebrow"><i/>{t.project}</span><h2>{project?t.updateProject:t.addProject}</h2>
    <div className="form-grid"><label>{t.projectName}<input name="project_name" required defaultValue={project?.name||''}/></label><label>{t.fullName}<input name="full_name" defaultValue={profile?.full_name||user?.user_metadata?.full_name||''}/></label><label>{t.org}<input name="organization_name" defaultValue={profile?.organization_name||''}/></label><label>{t.stage}<select name="stage" defaultValue={project?.stage||stages[0]}>{stages.map(s=><option key={s}>{s}</option>)}</select></label><label>{t.sector}<input name="sector" defaultValue={project?.sector||''} placeholder={t.sectorPrompt}/></label><label>{t.needs}<input name="support_needs" defaultValue={(project?.support_needs||[]).join('، ')} placeholder={t.needsPrompt}/></label></div>
    <label>{t.problem}<textarea name="problem" rows="3" defaultValue={project?.problem||''}/></label><label>{t.summary}<textarea name="public_summary" rows="3" defaultValue={project?.public_summary||''} placeholder={t.summaryHint}/><small className="field-hint">{t.summaryHint}</small></label>
