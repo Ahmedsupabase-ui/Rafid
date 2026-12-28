@@ -1,6 +1,7 @@
 name: Build RAFID
 on:
   push:
+    paths-ignore: ["AGENTS.md", "PROJECT_MAP.md"]
     branches: [main]
   pull_request:
     branches: [main]
